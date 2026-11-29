@@ -34,19 +34,7 @@ Built on a fine-tuned **RoBERTa-base** transformer architecture (125M parameters
 
 ---
 
-## 👥 Project Team
 
-<div align="center">
-
-| Student Name | Registration Number (SRN) | Role / Contributions |
-|:---|:---:|:---|
-| 👨‍💻 **Srujan Gowda A** | `24SUUBECS2129` | Model Architecture & Hyperparameter Tuning |
-| 👨‍💻 **Srujan K R** | `24SUUBECS2130` | Live News Ingestion & RSS Pipeline |
-| 👨‍💻 **Srujan M K** | `24SUUBECS2132` | Streamlit Dashboard & Explainability Visualizations |
-| 👨‍💻 **Srujan M K** | `24SUUBECS2133` | Model Forensics, Metrics & Confusion Matrix Analysis |
-| 👨‍💻 **Srinivas L** | `24SUUBECS2121` | Dataset Preprocessing, BPE Tokenization & Documentation |
-
-</div>
 
 ---
 
