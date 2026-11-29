@@ -54,7 +54,7 @@ Built on a fine-tuned **RoBERTa-base** transformer architecture (125M parameters
 
 <div align="center">
 
-[![GitDiagram Architecture](assets/system_flow_gitdiagram.png)](https://gitdiagram.com/srujan17-mk/truthlens)
+[![GitDiagram Architecture](diagram.png)](https://gitdiagram.com/srujan17-mk/truthlens)
 
 *Click the diagram above to explore the interactive visual component graph at [gitdiagram.com/srujan17-mk/truthlens](https://gitdiagram.com/srujan17-mk/truthlens).*
 
