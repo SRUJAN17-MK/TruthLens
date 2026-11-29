@@ -55,7 +55,8 @@ TruthLens features an end-to-end architecture with complete workflow diagrams av
 
 
 
-![TruthLens Architecture](architecture.png)
+![<img width="5440" height="10027" alt="diagram" src="https://github.com/user-attachments/assets/3113c375-3b96-4295-8229-bbd15d8fd936" />
+](architecture.png)
 
 ---
 
