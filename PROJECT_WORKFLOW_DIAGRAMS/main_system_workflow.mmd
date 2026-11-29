@@ -1,0 +1,98 @@
+flowchart TD
+    %% Main System Workflow Diagram
+    %% Title: Explainable Fake News Detection and Real-Time Live News Verification Using RoBERTa
+
+    subgraph STAGE1 ["Stage 1: Input Acquisition"]
+        direction TB
+        IN_CUSTOM["<b>Custom Input</b><br/>User enters Claim/Statement<br/>+ Optional Metadata (Speaker, Topic, Context, Evidence)"]
+        IN_RSS["<b>Live News Stream</b><br/>Google News RSS Wire<br/>Breaking Headlines by Category/Search"]
+        IN_DEMO["<b>Benchmark Gallery</b><br/>Curated LIAR-2 Test Cases<br/>(6 PolitiFact Ground Truth Classes)"]
+    end
+
+    subgraph STAGE2 ["Stage 2: Text Processing & Formatting"]
+        direction TB
+        CLEAN["<b>Text Sanitization</b><br/>clean_text(): Whitespace Normalization,<br/>Control Character Removal"]
+        STRUCT["<b>Multi-Field Delimiter Structuring</b><br/>CLAIM: statement [SEP] JUSTIFICATION: text<br/>[SEP] SUBJECT: topic [SEP] SPEAKER: name [SEP] CONTEXT: venue"]
+        TOK["<b>RoBERTa Tokenizer</b><br/>AutoTokenizer (roberta-base)<br/>BPE Tokenization | Max Length: 256 | Padding & Truncation"]
+    end
+
+    subgraph STAGE3 ["Stage 3: Deep Learning Model Inference"]
+        direction TB
+        GPU_DEC{"<b>Hardware Check</b><br/>CUDA Available?"}
+        DEV_GPU["<b>Target: GPU</b><br/>NVIDIA RTX 3050 (bf16 acceleration)"]
+        DEV_CPU["<b>Target: CPU</b><br/>PyTorch Float32 Fallback"]
+        MODEL["<b>RoBERTa-base Sequence Classifier</b><br/>12-Layer Transformer Encoder (768 Hidden, 12 Heads, 125M Params)<br/>Trained Checkpoint: liar2_roberta_base_6class_final"]
+        LOGITS["<b>Classification Head Output</b><br/>6-Dimensional Logit Vector & Softmax Activation"]
+    end
+
+    subgraph STAGE4 ["Stage 4: Prediction & Decision Logic"]
+        direction TB
+        ARGMAX["<b>Argmax Class Selection</b><br/>y_pred = argmax(probabilities, axis=-1)"]
+        CONF["<b>Confidence Computation</b><br/>Confidence Score = max(probabilities) * 100%"]
+        MAP["<b>Veracity Label Mapping</b><br/>0: Pants on Fire | 1: False | 2: Barely True<br/>3: Half True | 4: Mostly True | 5: True"]
+    end
+
+    subgraph STAGE5 ["Stage 5: Explainability & Forensic Analysis"]
+        direction TB
+        DIST["<b>6-Class Probability Distribution</b><br/>Full Spectrum Breakdown across all veracity levels"]
+        COMP{"<b>Benchmark Demo?</b>"}
+        EVAL_MATCH["<b>Ground Truth Comparison</b><br/>Exact Match vs. Adjacent Tier Verification"]
+        FORENSIC["<b>Offline Forensics Lookup</b><br/>Confusion Matrix, Top Confusion Pairs,<br/>Per-Class Confidence Stats"]
+    end
+
+    subgraph STAGE6 ["Stage 6: Final Presentation Layer"]
+        direction TB
+        UI_VERDICT["<b>Color-Coded Verdict Banner</b><br/>🔥 Red / ❌ Orange / ⚠️ Amber / ⚖️ Yellow / 🔍 Lime / ✅ Green<br/>Verdict Title, Description & Confidence Badge"]
+        UI_CHART["<b>Interactive Bar Chart</b><br/>Full 6-Class Probability Spectrum"]
+        UI_TOKENS["<b>Input Representation Inspector</b><br/>Raw Tokenized Transformer Input View"]
+        UI_REPORT["<b>Batch Verification Table</b><br/>Aggregate Veracity Counts & Exportable Results"]
+    end
+
+    %% Workflow Connections
+    IN_CUSTOM --> CLEAN
+    IN_RSS --> CLEAN
+    IN_DEMO --> CLEAN
+
+    CLEAN --> STRUCT
+    STRUCT --> TOK
+
+    TOK --> GPU_DEC
+    GPU_DEC -- "Yes (RTX 3050)" --> DEV_GPU
+    GPU_DEC -- "No" --> DEV_CPU
+    DEV_GPU --> MODEL
+    DEV_CPU --> MODEL
+
+    MODEL --> LOGITS
+    LOGITS --> ARGMAX
+    LOGITS --> CONF
+    ARGMAX --> MAP
+
+    MAP --> DIST
+    CONF --> DIST
+
+    DIST --> COMP
+    COMP -- "Yes" --> EVAL_MATCH
+    COMP -- "No" --> FORENSIC
+
+    EVAL_MATCH --> UI_VERDICT
+    FORENSIC --> UI_VERDICT
+    DIST --> UI_CHART
+    STRUCT --> UI_TOKENS
+    DIST --> UI_REPORT
+
+    %% Styling & Classes
+    classDef inputStyle fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#01579b;
+    classDef procStyle fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#4a148c;
+    classDef aiStyle fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#1b5e20;
+    classDef predStyle fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#e65100;
+    classDef expStyle fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#880e4f;
+    classDef outStyle fill:#ede7f6,stroke:#512da8,stroke-width:2px,color:#311b92;
+    classDef decStyle fill:#fffde7,stroke:#fbc02d,stroke-width:2px,color:#f57f17;
+
+    class IN_CUSTOM,IN_RSS,IN_DEMO inputStyle;
+    class CLEAN,STRUCT,TOK procStyle;
+    class DEV_GPU,DEV_CPU,MODEL,LOGITS aiStyle;
+    class ARGMAX,CONF,MAP predStyle;
+    class DIST,EVAL_MATCH,FORENSIC expStyle;
+    class UI_VERDICT,UI_CHART,UI_TOKENS,UI_REPORT outStyle;
+    class GPU_DEC,COMP decStyle;

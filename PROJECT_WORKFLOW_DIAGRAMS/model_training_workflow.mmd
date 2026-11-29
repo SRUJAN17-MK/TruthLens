@@ -1,0 +1,91 @@
+flowchart TD
+    %% Model Training Workflow Diagram
+    %% Title: End-to-End RoBERTa Fine-Tuning and Evaluation Pipeline on LIAR-2 Benchmark
+
+    subgraph STEP1 ["1. Dataset Collection & Ingestion"]
+        direction TB
+        DS_LOAD["<b>Hugging Face Hub</b><br/>load_dataset('chengxuphd/liar2')<br/>22,962 Total PolitiFact Fact-Checked Claims"]
+        SPLIT["<b>Standard Dataset Split</b><br/>• Train Split: 18,369 samples (80%)<br/>• Validation Split: 2,297 samples (10%)<br/>• Test Split: 2,296 samples (10%)"]
+    end
+
+    subgraph STEP2 ["2. Data Preprocessing & Input Formulation"]
+        direction TB
+        CLEAN["<b>Text Normalization</b><br/>Whitespace strip, line-break sanitization,<br/>handle null values"]
+        FORMULATE["<b>Multi-Field Concatenation (build_text)</b><br/>CLAIM: statement [SEP] JUSTIFICATION: evidence<br/>[SEP] SUBJECT: topic [SEP] SPEAKER: speaker [SEP] CONTEXT: venue"]
+        LABELS["<b>Label Encoding</b><br/>Integer mapping 0..5 (pants-fire..true)"]
+    end
+
+    subgraph STEP3 ["3. Text Tokenization & Tensor Formatting"]
+        direction TB
+        TOKENIZER["<b>RoBERTa-base BPE Tokenizer</b><br/>Byte-level Byte-Pair Encoding (Vocab: 50,265 tokens)<br/>Truncation: True | max_length: 256"]
+        BATCHING["<b>Dataset Formatting</b><br/>Keep model columns: [input_ids, attention_mask, labels]<br/>Remove raw strings from training dataloader"]
+    end
+
+    subgraph STEP4 ["4. Architecture Initialization"]
+        direction TB
+        BASE_MODEL["<b>Pre-trained RoBERTa Backbone</b><br/>roberta-base (12 layers, 768 hidden, 12 attention heads)<br/>Pre-trained on 160GB English text corpus"]
+        HEAD["<b>Sequence Classification Head</b><br/>Dense Linear Layer (768 -> 768) + Tanh Dropout + Linear Output (768 -> 6)"]
+        OPT_MEM["<b>Memory Optimizations</b><br/>• Gradient Checkpointing Enabled<br/>• bfloat16 Mixed Precision on RTX 3050"]
+    end
+
+    subgraph STEP5 ["5. Model Fine-Tuning (HF Trainer)"]
+        direction TB
+        HYPERPARAMS["<b>Training Hyperparameters</b><br/>• Epochs: 3 | Batch Size: 16 (Grad Accum: 2 = Effective 32)<br/>• Learning Rate: 2e-5 (Linear Decay, 6% Warmup)<br/>• Optimizer: AdamW | Weight Decay: 0.01<br/>• Total Training Steps: 1,725"]
+        LOOP["<b>Training & Periodic Validation</b><br/>Evaluation every 250 steps on Validation Set<br/>Metric for Best Model: Macro-F1 (greater is better)"]
+        CHECKPOINTS["<b>Checkpoint Management</b><br/>Save checkpoints every 250 steps (limit 2)<br/>Best Checkpoint Selection via load_best_model_at_end"]
+    end
+
+    subgraph STEP6 ["6. Comprehensive Model Evaluation & Forensics"]
+        direction TB
+        EVAL_METRICS["<b>Summary Evaluation Metrics</b><br/>• Validation: Accuracy 72.27% | Macro-F1 71.73%<br/>• Test: Accuracy 73.48% | Macro-F1 73.14%"]
+        PER_CLASS["<b>Per-Class Evaluation</b><br/>Precision, Recall, F1 for each of the 6 classes"]
+        CONF_MAT["<b>Confusion Matrix & Error Forensics</b><br/>6x6 Confusion Matrix, Top Confusion Pairs,<br/>High-Confidence Misclassifications, Low-Confidence Corrects"]
+    end
+
+    subgraph STEP7 ["7. Persistence & Production Deployment"]
+        direction TB
+        SAVE["<b>Model Serialization</b><br/>Save model.safetensors, config.json, tokenizer files<br/>to liar2_roberta_base_6class_final/"]
+        DEPLOY["<b>Application Pipeline Loading</b><br/>transformers.pipeline('text-classification', device=0)<br/>Embedded in Streamlit Web Application (app.py)"]
+        INFERENCE["<b>Real-Time Veracity Inference</b><br/>Instant prediction on live claims & breaking news"]
+    end
+
+    %% Flow Connections
+    DS_LOAD --> SPLIT
+    SPLIT --> CLEAN
+    CLEAN --> FORMULATE
+    FORMULATE --> LABELS
+    LABELS --> TOKENIZER
+    TOKENIZER --> BATCHING
+
+    BATCHING --> BASE_MODEL
+    BASE_MODEL --> HEAD
+    HEAD --> OPT_MEM
+    OPT_MEM --> HYPERPARAMS
+
+    HYPERPARAMS --> LOOP
+    LOOP --> CHECKPOINTS
+    CHECKPOINTS --> EVAL_METRICS
+
+    EVAL_METRICS --> PER_CLASS
+    PER_CLASS --> CONF_MAT
+    CONF_MAT --> SAVE
+
+    SAVE --> DEPLOY
+    DEPLOY --> INFERENCE
+
+    %% Styling
+    classDef dataStyle fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1;
+    classDef procStyle fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#4a148c;
+    classDef tokStyle fill:#ede7f6,stroke:#4527a0,stroke-width:2px,color:#311b92;
+    classDef modelStyle fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20;
+    classDef trainStyle fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#bf360c;
+    classDef evalStyle fill:#fce4ec,stroke:#ad1457,stroke-width:2px,color:#880e4f;
+    classDef deployStyle fill:#e0f2f1,stroke:#00695c,stroke-width:2px,color:#004d40;
+
+    class DS_LOAD,SPLIT dataStyle;
+    class CLEAN,FORMULATE,LABELS procStyle;
+    class TOKENIZER,BATCHING tokStyle;
+    class BASE_MODEL,HEAD,OPT_MEM modelStyle;
+    class HYPERPARAMS,LOOP,CHECKPOINTS trainStyle;
+    class EVAL_METRICS,PER_CLASS,CONF_MAT evalStyle;
+    class SAVE,DEPLOY,INFERENCE deployStyle;

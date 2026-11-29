@@ -1,0 +1,91 @@
+flowchart TD
+    %% Live News Verification Workflow Diagram
+    %% Title: Real-Time Live News Wire Fetching, Verification, and Forensics Subsystem
+
+    subgraph STAGE1 ["1. Live Query & Feed Discovery"]
+        direction TB
+        SEL_CAT["<b>User Selects News Category</b><br/>• Top Stories<br/>• World<br/>• Business & Economy<br/>• Technology<br/>• Science & Health"]
+        CUSTOM_Q["<b>Or Enters Custom Topic Search</b><br/>e.g., 'Elections', 'Inflation', 'AI', 'Space'"]
+        NUM_SELECT["<b>User Configures Headline Limit</b><br/>Slider: 5 to 20 headlines (Default: 8-9)"]
+    end
+
+    subgraph STAGE2 ["2. RSS Wire Request & XML Parsing"]
+        direction TB
+        RSS_URL{"<b>Route URL Endpoint</b>"}
+        URL_CAT["<b>Topic Endpoint</b><br/>news.google.com/rss/headlines/section/topic/{CAT}"]
+        URL_QUERY["<b>Search Endpoint</b><br/>news.google.com/rss/search?q={query}"]
+        URL_TOP["<b>Default Wire</b><br/>news.google.com/rss?hl=en-US"]
+        HTTP_FETCH["<b>HTTP Request Engine</b><br/>urllib.request with custom User-Agent header<br/>Timeout: 6 seconds"]
+        XML_PARSE["<b>XML Tree Parser (ElementTree)</b><br/>Extract &lt;item&gt; nodes: &lt;title&gt;, &lt;pubDate&gt;, &lt;source&gt;"]
+        CLEAN_HEAD["<b>Publisher & Headline Disambiguation</b><br/>Split 'Headline - Publisher' string into clean fields"]
+    end
+
+    subgraph STAGE3 ["3. Verification Dispatch & Mode Selection"]
+        direction TB
+        STORE["<b>Session State Cache</b><br/>Store live headlines list in st.session_state"]
+        USER_ACTION{"<b>User Action</b>"}
+        ACT_SINGLE["<b>Single Story Click</b><br/>'⚡ Verify' button on individual card"]
+        ACT_BATCH["<b>Batch Verification Click</b><br/>'🚀 Verify All Fetched Live Headlines in Batch'"]
+    end
+
+    subgraph STAGE4 ["4. AI Model Inference Execution"]
+        direction TB
+        PROMPT_BUILD["<b>Structured Context Formatter</b><br/>CLAIM: {headline} [SEP] SPEAKER: {source}<br/>[SEP] SUBJECT: {category} [SEP] CONTEXT: live news wire"]
+        TOKENIZE["<b>RoBERTa Tokenizer</b><br/>Subword tokenization & attention masking"]
+        INFER_GPU["<b>GPU Acceleration Engine</b><br/>PyTorch on NVIDIA RTX 3050 Laptop GPU<br/>bfloat16 tensor compute (~15ms per headline)"]
+        PROBS["<b>Softmax Normalization</b><br/>Compute probability distribution across 6 veracity classes"]
+    end
+
+    subgraph STAGE5 ["5. Results Aggregation & Visual Presentation"]
+        direction TB
+        DECIDE_VIEW{"<b>Presentation View</b>"}
+        SINGLE_VIEW["<b>Single Story Card Result</b><br/>• Color-Coded Verdict Banner with Veracity Icon<br/>• Confidence Metric Score (%)<br/>• Full 6-Class Probability Bar Chart<br/>• Raw Transformer Delimited Tokens Viewer"]
+        BATCH_VIEW["<b>Batch Verification Report Dashboard</b><br/>• Category Veracity Breakdown Counts<br/>• Aggregate Veracity Distribution Chart<br/>• Interactive Summary Data Table (Verdict, Conf%, Source, Date)"]
+    end
+
+    %% Diagram Connections
+    SEL_CAT --> RSS_URL
+    CUSTOM_Q --> RSS_URL
+    NUM_SELECT --> HTTP_FETCH
+
+    RSS_URL -- "Category Selected" --> URL_CAT
+    RSS_URL -- "Search Query Given" --> URL_QUERY
+    RSS_URL -- "Default" --> URL_TOP
+
+    URL_CAT --> HTTP_FETCH
+    URL_QUERY --> HTTP_FETCH
+    URL_TOP --> HTTP_FETCH
+
+    HTTP_FETCH --> XML_PARSE
+    XML_PARSE --> CLEAN_HEAD
+    CLEAN_HEAD --> STORE
+
+    STORE --> USER_ACTION
+    USER_ACTION -- "One Headline" --> ACT_SINGLE
+    USER_ACTION -- "All Headlines" --> ACT_BATCH
+
+    ACT_SINGLE --> PROMPT_BUILD
+    ACT_BATCH --> PROMPT_BUILD
+
+    PROMPT_BUILD --> TOKENIZE
+    TOKENIZE --> INFER_GPU
+    INFER_GPU --> PROBS
+
+    PROBS --> DECIDE_VIEW
+    DECIDE_VIEW -- "Single Mode" --> SINGLE_VIEW
+    DECIDE_VIEW -- "Batch Mode" --> BATCH_VIEW
+
+    %% Styling
+    classDef inputStyle fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#01579b;
+    classDef wireStyle fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#4a148c;
+    classDef dispatchStyle fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#e65100;
+    classDef aiStyle fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#1b5e20;
+    classDef outStyle fill:#ede7f6,stroke:#512da8,stroke-width:2px,color:#311b92;
+    classDef decStyle fill:#fffde7,stroke:#fbc02d,stroke-width:2px,color:#f57f17;
+
+    class SEL_CAT,CUSTOM_Q,NUM_SELECT inputStyle;
+    class URL_CAT,URL_QUERY,URL_TOP,HTTP_FETCH,XML_PARSE,CLEAN_HEAD wireStyle;
+    class STORE,ACT_SINGLE,ACT_BATCH dispatchStyle;
+    class PROMPT_BUILD,TOKENIZE,INFER_GPU,PROBS aiStyle;
+    class SINGLE_VIEW,BATCH_VIEW outStyle;
+    class RSS_URL,USER_ACTION,DECIDE_VIEW decStyle;

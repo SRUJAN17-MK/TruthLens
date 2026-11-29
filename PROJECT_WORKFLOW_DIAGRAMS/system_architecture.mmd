@@ -1,0 +1,75 @@
+flowchart TB
+    %% System Architecture Diagram (4-Tier)
+    %% Explainable Fake News Detection and Real-Time Live News Verification Using RoBERTa
+
+    subgraph TIER1 ["TIER 1: PRESENTATION LAYER (Streamlit Web UI)"]
+        direction LR
+        UI_TAB1["📡 <b>Live News Verifier</b><br/>Breaking headlines wire & verification"]
+        UI_TAB2["🧪 <b>Verification Demos</b><br/>6-class ground truth LIAR-2 gallery"]
+        UI_TAB3["🔍 <b>Custom Claim Detector</b><br/>Free-text claim & metadata input"]
+        UI_TAB4["📊 <b>Forensics Dashboard</b><br/>Metrics, confusion matrix & charts"]
+        UI_TAB5["ℹ️ <b>Model Architecture</b><br/>Technical specifications & citations"]
+    end
+
+    subgraph TIER2 ["TIER 2: APPLICATION & ORCHESTRATION LAYER"]
+        direction TB
+        subgraph CONTROLLERS ["Business Logic & Controllers"]
+            RSS_MOD["<b>Live News Wire Module</b><br/>urllib + XML ElementTree Parser<br/>Topic Filtering & Publisher Splitter"]
+            PREPROC["<b>Data Preprocessor</b><br/>clean_text() + format_model_input()<br/>Multi-field [SEP] Delimited Formatter"]
+            EVAL_ENG["<b>Forensic Evaluation Engine</b><br/>Adjacent-tier logic, accuracy calculator,<br/>per-class metric reporter"]
+            SESSION["<b>Streamlit Session Manager</b><br/>Cached state, dynamic dark/light theme"]
+        end
+    end
+
+    subgraph TIER3 ["TIER 3: DEEP LEARNING INFERENCE & RUNTIME LAYER"]
+        direction TB
+        subgraph HF_PIPELINE ["Hugging Face & PyTorch Stack"]
+            CACHE["<b>Model Cache Layer</b><br/>@st.cache_resource singleton loading"]
+            PIPE["<b>Transformers Text-Classification Pipeline</b><br/>AutoTokenizer (BPE) + AutoModel"]
+            BACKBONE["<b>Fine-Tuned RoBERTa-base</b><br/>12-Layer Transformer Encoder<br/>768 Hidden Dim | 12 Attention Heads | 125M Parameters"]
+            HEAD["<b>6-Class Classification Head</b><br/>Dense -> Tanh -> Dropout -> Linear(6) -> Softmax"]
+            CUDA["<b>Hardware Execution Runtime</b><br/>PyTorch 2.6.0+cu124 on NVIDIA GeForce RTX 3050 (bf16 acceleration)"]
+        end
+    end
+
+    subgraph TIER4 ["TIER 4: DATA, MODEL WEIGHTS & ARTIFACTS STORAGE"]
+        direction LR
+        subgraph STORAGE ["Local & Remote Repositories"]
+            WEIGHTS[("<b>Trained Checkpoint</b><br/>liar2_roberta_base_6class_final/<br/>• model.safetensors (498MB)<br/>• config.json & tokenizer files")]
+            FORENSICS[("<b>Forensics Storage</b><br/>forensics_outputs/<br/>• summary.json<br/>• validation_per_class_metrics.csv<br/>• confusion_matrix_validation.csv<br/>• top_confusion_pairs.csv<br/>• avg_confidence_per_class.png")]
+            DATASET[("<b>LIAR-2 Benchmark</b><br/>HF Hub Cache<br/>18,369 Train | 2,297 Val | 2,296 Test")]
+            RSS_REMOTE[("<b>External News Wires</b><br/>Google News RSS Engine<br/>XML Real-Time News Feeds")]
+        end
+    end
+
+    %% Cross-Tier Connections
+    UI_TAB1 <--> RSS_MOD
+    UI_TAB2 <--> EVAL_ENG
+    UI_TAB3 <--> PREPROC
+    UI_TAB4 <--> EVAL_ENG
+    UI_TAB5 <--> SESSION
+
+    RSS_MOD --> PREPROC
+    PREPROC --> PIPE
+    EVAL_ENG --> FORENSICS
+
+    PIPE <--> CACHE
+    CACHE --> BACKBONE
+    BACKBONE --> HEAD
+    HEAD --> CUDA
+
+    BACKBONE <..> WEIGHTS
+    DATASET <..> BACKBONE
+    RSS_REMOTE <..> RSS_MOD
+    FORENSICS <..> UI_TAB4
+
+    %% Styling
+    classDef t1Style fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px,color:#1a237e;
+    classDef t2Style fill:#f3e5f5,stroke:#8e24aa,stroke-width:2px,color:#4a148c;
+    classDef t3Style fill:#e8f5e9,stroke:#43a047,stroke-width:2px,color:#1b5e20;
+    classDef t4Style fill:#fff3e0,stroke:#fb8c00,stroke-width:2px,color:#e65100;
+
+    class UI_TAB1,UI_TAB2,UI_TAB3,UI_TAB4,UI_TAB5 t1Style;
+    class RSS_MOD,PREPROC,EVAL_ENG,SESSION t2Style;
+    class CACHE,PIPE,BACKBONE,HEAD,CUDA t3Style;
+    class WEIGHTS,FORENSICS,DATASET,RSS_REMOTE t4Style;
