@@ -10,15 +10,7 @@
 
 ---
 
-## 👥 Project Team
 
-| Name | Student Registration Number (SRN) |
-|---|---|
-| **Srujan Gowda A** | `24SUUBECS2129` |
-| **Srujan K R** | `24SUUBECS2130` |
-| **Srujan M K** | `24SUUBECS2132` |
-| **Srujan M K** | `24SUUBECS2133` |
-| **Srinivas L** | `24SUUBECS2121` |
 
 ---
 
@@ -60,6 +52,10 @@ TruthLens features an end-to-end architecture with complete workflow diagrams av
 - **Main System Workflow**: User interaction, data processing, tokenization, inference, and explainability rendering.
 - **Model Training Workflow**: LIAR-2 dataset preprocessing, structured multi-field tokenization, fine-tuning with bfloat16 on RTX 3050, and checkpoint selection.
 - **Live News Verification Workflow**: Live RSS feed ingestion, XML parsing, batch inference, and veracity distribution summary.
+
+
+
+![TruthLens Architecture](architecture.png)
 
 ---
 
